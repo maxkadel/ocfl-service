@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE BugFilter PUBLIC "-//SpotBugs//Bug Filter DTD 1.0//EN" "http://spotbugs.github.io/dtds/bugFilter.dtd">
 
 <!--
   SpotBugs exclusion filter for OCFL Service
   Use this file to suppress known false positives or accepted issues.
 -->
 
-<BugFilter>
+<FindBugsFilter>
     <!-- Suppress warnings in generated code -->
     <Match>
         <Class name="~.*\\.target\\..*"
@@ -62,4 +61,4 @@
     <Match>
         <Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/>
     </Match>
-</BugFilter>
+</FindBugsFilter>
