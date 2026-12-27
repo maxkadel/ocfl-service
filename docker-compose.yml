@@ -83,13 +83,14 @@ services:
     image: postgres:19-alpine
     container_name: ocfl-postgres
     hostname: postgres
+    user: postgres
     restart: unless-stopped
     environment:
       - POSTGRES_DB=ocfl_service
       - POSTGRES_USER=${DB_USER:-ocfl_user}
       - POSTGRES_PASSWORD=${DB_PASSWORD:-ocfl_password}
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
     ports:
       - "5432:5432"
     networks:

@@ -66,7 +66,7 @@ WORKDIR ${APP_HOME}
 
 # Copy built artifacts from build stage
 COPY --from=build /home/app/target/*.jar ${APP_HOME}/app.jar
-COPY --from=build /home/app/target/bom.json ${APP_HOME}/bom.json
+COPY --from=build /home/app/target/classes/META-INF/sbom/bom.json ${APP_HOME}/bom.json
 
 # Copy configuration
 COPY --chown=${APP_USER}:${APP_USER} config/ ${APP_HOME}/config/

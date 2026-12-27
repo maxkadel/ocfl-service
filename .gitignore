@@ -81,7 +81,6 @@ dependency-review.json
 
 # Maven wrapper
 .mvn/timing.properties
-.mvn/wrapper/maven-wrapper.properties
 
 # Java
 *.class
@@ -100,5 +99,3 @@ checkstyle-result.xml
 .gitmodules
 
 # Project-specific
-/mvnw
-/mvnw.cmd
