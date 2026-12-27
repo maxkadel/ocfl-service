@@ -83,13 +83,14 @@ services:
     image: postgres:19-alpine
     container_name: ocfl-postgres
     hostname: postgres
+    user: postgres
     restart: unless-stopped
     environment:
       - POSTGRES_DB=ocfl_service
       - POSTGRES_USER=${DB_USER:-ocfl_user}
       - POSTGRES_PASSWORD=${DB_PASSWORD:-ocfl_password}
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
     ports:
       - "5432:5432"
     networks:
@@ -107,10 +108,12 @@ services:
 
   # ClamAV for Virus Scanning
   clamav:
-    image: clamav/clamav:1.2.0
+    image: clamav/clamav:1.5.5-debian-unprivileged
     container_name: ocfl-clamav
     hostname: clamav
     restart: unless-stopped
+    volumes:
+      - clamav-data:/var/lib/clamav
     ports:
       - "3310:3310"
     networks:
@@ -125,10 +128,15 @@ services:
     cap_drop:
       - ALL
     read_only: true
+    tmpfs:
+      - /tmp
+      - /run/clamav:uid=1000,gid=1000,mode=0700
+      - /var/log/clamav:uid=1000,gid=1000
 
-  # MinIO for S3-compatible storage (alternative to filesystem)
+  # S3-compatible storage (alternative to filesystem)
+  # Silo is a maintained MinIO fork; MinIO no longer publishes images.
   minio:
-    image: quay.io/minio/minio:RELEASE.2024-01-16T20-16-19Z
+    image: pgsty/silo:RELEASE.2026-12-26T00-00-00Z
     container_name: ocfl-minio
     hostname: minio
     restart: unless-stopped
@@ -229,6 +237,10 @@ volumes:
   postgres-data:
     driver: local
     name: postgres-data
+  
+  clamav-data:
+    driver: local
+    name: clamav-data
   
   minio-data:
     driver: local
