@@ -50,11 +50,7 @@ jobs:
             ${{ runner.os }}-maven-
       
       - name: Build with Maven
-        run: |
-          mvn clean compile 
-          -DskipTests 
-          -DskipTests=false 
-          $MAVEN_OPTS
+        run: mvn clean compile
         id: build
       
       - name: Upload build artifacts
@@ -102,11 +98,10 @@ jobs:
           path: target/
       
       - name: Run unit tests
-        run: |
-          mvn test 
+        run: >-
+          mvn test
           -Dspring.profiles.active=test
-          -Dtest=!com.ocflservice.*IntegrationTest* 
-          $MAVEN_OPTS
+          '-Dtest=!com.ocflservice.*IntegrationTest*'
         id: unit-tests
       
       - name: Upload test results
@@ -186,12 +181,11 @@ jobs:
           path: target/
       
       - name: Run integration tests
-        run: |
-          mvn verify 
+        run: >-
+          mvn verify
           -Dspring.profiles.active=test
-          -Dtest=com.ocflservice.*IntegrationTest* 
-          -DfailIfNoTests=false 
-          $MAVEN_OPTS
+          '-Dtest=com.ocflservice.*IntegrationTest*'
+          -Dsurefire.failIfNoSpecifiedTests=false
         id: integration-tests
         timeout-minutes: 15
       
@@ -220,13 +214,13 @@ jobs:
           cache: 'maven'
       
       - name: Run Checkstyle
-        run: mvn checkstyle:check $MAVEN_OPTS
+        run: mvn checkstyle:check
       
       - name: Run SpotBugs
-        run: mvn spotbugs:check $MAVEN_OPTS
+        run: mvn spotbugs:check
       
       - name: Run Spotless check
-        run: mvn spotless:check $MAVEN_OPTS
+        run: mvn spotless:check
       
       - name: Upload lint reports
         if: failure()
@@ -261,11 +255,10 @@ jobs:
           path: target/
       
       - name: Generate coverage report
-        run: |
-          mvn verify 
-          -DskipTests 
-          -Djacoco.skip=false 
-          $MAVEN_OPTS
+        run: >-
+          mvn verify
+          -DskipTests
+          -Djacoco.skip=false
         id: coverage
       
       - name: Upload coverage report
@@ -383,10 +376,9 @@ jobs:
           severity: 'CRITICAL,HIGH'
       
       - name: Generate SBOM
-        run: |
-          mvn package cyclonedx:makeAggregateBom 
-          -DskipTests 
-          $MAVEN_OPTS
+        run: >-
+          mvn package cyclonedx:makeAggregateBom
+          -DskipTests
       
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
@@ -422,15 +414,13 @@ jobs:
           server-password: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Build and deploy snapshot
-        run: |
-          mvn clean deploy 
-          -DskipTests 
-          -DskipTests=false 
-          -Dcheckstyle.skip=false 
-          -Dspotbugs.skip=false 
-          -Dspotless.skip=false 
-          -Djacoco.skip=false 
-          $MAVEN_OPTS
+        run: >-
+          mvn clean deploy
+          -DskipTests=false
+          -Dcheckstyle.skip=false
+          -Dspotbugs.skip=false
+          -Dspotless.skip=false
+          -Djacoco.skip=false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -461,15 +451,13 @@ jobs:
           server-password: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Build and deploy release
-        run: |
-          mvn clean deploy 
-          -DskipTests 
-          -DskipTests=false 
-          -Dcheckstyle.skip=false 
-          -Dspotbugs.skip=false 
-          -Dspotless.skip=false 
-          -Djacoco.skip=false 
-          $MAVEN_OPTS
+        run: >-
+          mvn clean deploy
+          -DskipTests=false
+          -Dcheckstyle.skip=false
+          -Dspotbugs.skip=false
+          -Dspotless.skip=false
+          -Djacoco.skip=false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
