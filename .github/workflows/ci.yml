@@ -138,30 +138,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-      
-      minio:
-        image: quay.io/minio/minio:RELEASE.2024-01-16T20-16-19Z
-        env:
-          MINIO_ROOT_USER: minioadmin
-          MINIO_ROOT_PASSWORD: minioadmin
-        ports:
-          - 9000:9000
-          - 9001:9001
-        options: >-
-          --health-cmd mc ready local
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      
-      clamav:
-        image: clamav/clamav:1.2.0
-        ports:
-          - 3310:3310
-        options: >-
-          --health-cmd echo | nc -w 1 localhost 3310
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     
     steps:
       - name: Checkout repository
@@ -217,7 +193,7 @@ jobs:
         run: mvn checkstyle:check
       
       - name: Run SpotBugs
-        run: mvn spotbugs:check
+        run: mvn compile spotbugs:check
       
       - name: Run Spotless check
         run: mvn spotless:check
@@ -307,6 +283,9 @@ jobs:
       
       - name: Run OWASP Dependency Check
         uses: dependency-check/Dependency-Check_Action@main
+        env:
+          # setup-java's JAVA_HOME doesn't exist inside the scanner's container.
+          JAVA_HOME: /opt/jdk
         with:
           project: 'ocfl-service'
           path: '.'
@@ -314,16 +293,16 @@ jobs:
           args: >-
             --enableExperimental
             --failOnCVSS 7
-          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: none
+          queries: security-and-quality
       
       - name: Run CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
-        with:
-          language: 'java'
-          queries: security-and-quality
-          source-root: .
-          upload: true
-          token: ${{ secrets.GITHUB_TOKEN }}
+        uses: github/codeql-action/analyze@v4
 
   container:
     name: Container
