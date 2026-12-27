@@ -275,6 +275,7 @@ jobs:
           cache: 'maven'
       
       - name: Dependency Review
+        if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@v5
         with:
           fail-on-scopes: "development"

@@ -225,7 +225,7 @@ management:
         include: health,info,metrics,prometheus
       base-path: /management
       path-mapping:
-        health: /healthz
+        health: healthz
         readiness: /readyz
   
   endpoint:

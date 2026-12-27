@@ -46,6 +46,11 @@ RUN ./mvnw clean package \
 # Runtime stage
 FROM eclipse-temurin:25-jre-jammy as runtime
 
+# Args don't carry over from the build stage
+ARG APP_VERSION=0.0.1-SNAPSHOT
+ARG BUILD_DATE
+ARG GIT_COMMIT
+
 # Set environment variables
 ENV APP_HOME=/app
 ENV APP_USER=app
@@ -88,25 +93,20 @@ EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:8080/management/healthz || exit 1
+    CMD curl -f http://localhost:8080/management/healthz/readiness || exit 1
 
-# Set entrypoint
-ENTRYPOINT ["sh", "-c"]
-
-# Default command - can be overridden
-CMD ["java", \
-    "-server", \
-    "-Xms512m", \
-    "-Xmx2g", \
-    "-XX:+UseContainerSupport", \
-    "-XX:MaxRAMPercentage=75.0", \
-    "-Djava.security.egd=file:/dev/./urandom", \
-    "-Dspring.config.name=application", \
-    "-Dspring.config.location=classpath:/,file:${APP_HOME}/config/", \
-    "-Dlogging.config=classpath:logback-spring.xml", \
-    "-Dapp.home=${APP_HOME}", \
-    "-Dapp.version=${APP_VERSION}", \
-    "-Dapp.build.date=${BUILD_DATE}", \
-    "-Dapp.git.commit=${GIT_COMMIT}", \
-    "-jar", \
-    "${APP_HOME}/app.jar"]
+# Shell form expands the variables; exec lets java receive stop signals
+CMD exec java \
+    -server \
+    -Xms512m \
+    -Xmx2g \
+    -XX:+UseContainerSupport \
+    -XX:MaxRAMPercentage=75.0 \
+    -Djava.security.egd=file:/dev/./urandom \
+    -Dspring.config.name=application \
+    -Dspring.config.location=classpath:/,file:${APP_HOME}/config/ \
+    -Dapp.home=${APP_HOME} \
+    -Dapp.version="${APP_VERSION}" \
+    -Dapp.build.date="${BUILD_DATE}" \
+    -Dapp.git.commit="${GIT_COMMIT}" \
+    -jar ${APP_HOME}/app.jar
