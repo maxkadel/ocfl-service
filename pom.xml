@@ -30,7 +30,7 @@
         <testcontainers.version>1.21.4</testcontainers.version>
         <spotless.version>3.12.0</spotless.version>
         <checkstyle.version>14.5.0</checkstyle.version>
-        <spotbugs.version>4.9.8</spotbugs.version>
+        <spotbugs.version>4.9.8.5</spotbugs.version>
         <jacoco.version>0.8.16</jacoco.version>
         <cyclonedx.version>2.9.3</cyclonedx.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
