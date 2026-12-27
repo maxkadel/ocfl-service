@@ -65,7 +65,7 @@ services:
     networks:
       - ocfl-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/management/healthz"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/management/healthz/readiness"]
       interval: 30s
       timeout: 10s
       retries: 3

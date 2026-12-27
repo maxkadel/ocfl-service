@@ -93,7 +93,7 @@ EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:8080/management/healthz || exit 1
+    CMD curl -f http://localhost:8080/management/healthz/readiness || exit 1
 
 # Shell form expands the variables; exec lets java receive stop signals
 CMD exec java \
