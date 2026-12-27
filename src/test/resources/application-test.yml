@@ -1,0 +1,107 @@
+spring:
+  application:
+    name: ocfl-service
+
+  # Test datasource configuration (H2 in-memory for unit tests)
+  datasource:
+    url: jdbc:h2:mem:ocfl-service-test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+    hikari:
+      maximum-pool-size: 5
+
+  # Flyway for tests
+  flyway:
+    enabled: false
+
+  # Disable mail in tests
+  mail:
+    host: localhost
+    port: 1025
+
+# OCFL Storage Configuration for tests
+ocfl:
+  storage:
+    type: filesystem
+    filesystem:
+      root-path: /tmp/ocfl-test-storage
+
+# Fixity Configuration for tests
+fixity:
+  enabled: true
+  schedule:
+    enabled: false
+  alerts:
+    email:
+      enabled: false
+    webhook:
+      enabled: false
+
+# Virus Scanning Configuration for tests
+virus-scan:
+  enabled: false
+
+# File Characterization Configuration for tests
+characterization:
+  enabled: true
+  tika:
+    enabled: true
+  droid:
+    enabled: false
+
+# BagIt Configuration for tests
+bagit:
+  enabled: true
+  temp-dir: /tmp/bagit-test
+  staging-dir: /tmp/bagit-staging-test
+
+# Authentication Configuration for tests
+auth:
+  api-keys:
+    enabled: false
+  rate-limiting:
+    enabled: false
+
+# Tenancy Configuration for tests
+tenancy:
+  enabled: true
+  default-tenant: test-tenant
+  multi-tenant: false
+
+# Observability Configuration for tests
+observability:
+  metrics:
+    enabled: true
+    export:
+      prometheus:
+        enabled: true
+  logging:
+    level:
+      root: WARN
+      com.ocflservice: DEBUG
+  json:
+    enabled: false
+
+# Job Configuration for tests
+job:
+  async:
+    enabled: true
+    thread-pool:
+      core-size: 2
+      max-size: 5
+      queue-capacity: 10
+
+# OpenAPI Configuration for tests
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+# Management endpoints for tests
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

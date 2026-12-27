@@ -1,0 +1,104 @@
+# OCFL Service .gitignore
+
+# Build artifacts
+/target/
+**/pom.xml.versionsBackup
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.bin/
+.classpath
+.project
+.settings/
+
+# NetBeans
+nbproject/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Local configuration (override files)
+application-local.yml
+application-*.local.yml
+
+# Docker
+.docker/
+
+# Database
+data/
+*.db
+*.sqlite
+
+# OCFL Storage (for development)
+/var/ocfl/
+
+# Test storage
+/tmp/ocfl-test-storage/
+/tmp/bagit-test/
+/tmp/bagit-staging-test/
+
+# Dependency directories
+/Dependency-Check-Report.html
+/Dependency-Check-Report.*
+
+# SBOM
+bom.json
+bom.xml
+
+# Coverage reports
+coverage/
+*.lcov
+
+# Dependency Review
+dependency-review.json
+
+# Test results
+**/TEST-*.xml
+**/surefire-reports/
+**/failsafe-reports/
+**/jacoco*.exec
+
+# Maven wrapper
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# Security
+spotbugsXml.xml
+checkstyle-result.xml
+
+# Git
+.git/
+.gitattributes
+.gitmodules
+
+# Project-specific
+/mvnw
+/mvnw.cmd

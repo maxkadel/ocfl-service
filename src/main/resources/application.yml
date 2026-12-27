@@ -1,0 +1,272 @@
+spring:
+  application:
+    name: ocfl-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:default}
+  
+  # Web Server Configuration
+  server:
+    port: ${SERVER_PORT:8080}
+    servlet:
+      context-path: /api/v1
+    
+    # SSL Configuration (optional, can be overridden via env)
+    ssl:
+      enabled: ${SERVER_SSL_ENABLED:false}
+      key-store: ${SERVER_SSL_KEY_STORE:}
+      key-store-password: ${SERVER_SSL_KEY_STORE_PASSWORD:}
+      key-password: ${SERVER_SSL_KEY_PASSWORD:}
+
+  # Database Configuration
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ocfl_service}
+    username: ${SPRING_DATASOURCE_USERNAME:ocfl_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:ocfl_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: OcflServiceHikariPool
+      auto-commit: false
+
+  # Flyway Configuration
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    schemas: public
+
+  # Security Configuration
+  security:
+    user:
+      name: ${SPRING_SECURITY_USER_NAME:admin}
+      password: ${SPRING_SECURITY_USER_PASSWORD:}
+      roles: ADMIN
+
+  # Mail Configuration (for alerts)
+  mail:
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: ${SPRING_MAIL_PORT:25}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SPRING_MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${SPRING_MAIL_SMTP_STARTTLS_ENABLE:false}
+
+# OCFL Storage Configuration
+ocfl:
+  storage:
+    # Storage root configuration - can be filesystem or s3
+    type: ${OCFL_STORAGE_TYPE:filesystem}
+    
+    # Filesystem storage configuration
+    filesystem:
+      root-path: ${OCFL_FILESYSTEM_ROOT:/var/ocfl/storage}
+    
+    # S3 storage configuration
+    s3:
+      endpoint: ${OCFL_S3_ENDPOINT:}
+      region: ${OCFL_S3_REGION:us-east-1}
+      bucket: ${OCFL_S3_BUCKET:}
+      access-key: ${OCFL_S3_ACCESS_KEY:}
+      secret-key: ${OCFL_S3_SECRET_KEY:}
+      path-style-access: ${OCFL_S3_PATH_STYLE_ACCESS:false}
+      staging-prefix: ${OCFL_S3_STAGING_PREFIX:staging}
+      quarantine-prefix: ${OCFL_S3_QUARANTINE_PREFIX:quarantine}
+    
+    # OCFL spec version
+    spec-version: ${OCFL_SPEC_VERSION:1.1}
+    
+    # Digest algorithm
+    digest-algorithm: ${OCFL_DIGEST_ALGORITHM:SHA-512}
+
+# Fixity Configuration
+fixity:
+  enabled: ${FIXITY_ENABLED:true}
+  
+  # Scheduled fixity runs
+  schedule:
+    enabled: ${FIXITY_SCHEDULE_ENABLED:true}
+    cron: ${FIXITY_SCHEDULE_CRON:0 0 2 * * ?}  # Daily at 2 AM
+    
+  # Fixity run pacing
+  pacing:
+    objects-per-hour: ${FIXITY_PACING_OBJECTS_PER_HOUR:1000}
+    max-concurrent: ${FIXITY_PACING_MAX_CONCURRENT:10}
+  
+  # Alerting
+  alerts:
+    email:
+      enabled: ${FIXITY_ALERTS_EMAIL_ENABLED:true}
+      recipients: ${FIXITY_ALERTS_EMAIL_RECIPIENTS:admin@example.com}
+    webhook:
+      enabled: ${FIXITY_ALERTS_WEBHOOK_ENABLED:false}
+      url: ${FIXITY_ALERTS_WEBHOOK_URL:}
+      secret: ${FIXITY_ALERTS_WEBHOOK_SECRET:}
+
+# Virus Scanning Configuration
+virus-scan:
+  enabled: ${VIRUS_SCAN_ENABLED:true}
+  clamav:
+    host: ${CLAMAV_HOST:localhost}
+    port: ${CLAMAV_PORT:3310}
+    timeout: ${CLAMAV_TIMEOUT:60000}
+    
+  # Quarantine configuration
+  quarantine:
+    enabled: ${VIRUS_SCAN_QUARANTINE_ENABLED:true}
+    prefix: ${VIRUS_SCAN_QUARANTINE_PREFIX:quarantine}
+
+# File Characterization Configuration
+characterization:
+  enabled: ${CHARACTERIZATION_ENABLED:true}
+  
+  # Tika configuration
+  tika:
+    enabled: ${CHARACTERIZATION_TIKA_ENABLED:true}
+    max-content-length: ${CHARACTERIZATION_TIKA_MAX_CONTENT_LENGTH:10485760}  # 10 MB
+  
+  # DROID configuration
+  droid:
+    enabled: ${CHARACTERIZATION_DROID_ENABLED:true}
+    signature-file: ${CHARACTERIZATION_DROID_SIGNATURE_FILE:}
+
+# BagIt Ingest Configuration
+bagit:
+  enabled: ${BAGIT_ENABLED:true}
+  
+  # BagIt profile validation
+  profile:
+    enabled: ${BAGIT_PROFILE_ENABLED:false}
+    url: ${BAGIT_PROFILE_URL:}
+  
+  # Temporary directory for bag processing
+  temp-dir: ${BAGIT_TEMP_DIR:/tmp/bagit}
+  
+  # Staging directory for bag uploads
+  staging-dir: ${BAGIT_STAGING_DIR:/var/ocfl/staging/bags}
+
+# Authentication Configuration
+auth:
+  # API Key authentication
+  api-keys:
+    enabled: ${AUTH_API_KEYS_ENABLED:true}
+    
+  # Token scopes
+  scopes:
+    read: ${AUTH_SCOPE_READ:read}
+    write: ${AUTH_SCOPE_WRITE:write}
+    admin: ${AUTH_SCOPE_ADMIN:admin}
+  
+  # Rate limiting
+  rate-limiting:
+    enabled: ${AUTH_RATE_LIMITING_ENABLED:true}
+    requests-per-minute: ${AUTH_RATE_LIMITING_REQUESTS_PER_MINUTE:100}
+    burst-capacity: ${AUTH_RATE_LIMITING_BURST_CAPACITY:20}
+
+# Tenancy Configuration
+tenancy:
+  enabled: ${TENANCY_ENABLED:true}
+  default-tenant: ${TENANCY_DEFAULT_TENANT:default}
+  multi-tenant: ${TENANCY_MULTI_TENANT:false}
+
+# Observability Configuration
+observability:
+  # Metrics
+  metrics:
+    enabled: ${OBSERVABILITY_METRICS_ENABLED:true}
+    export:
+      prometheus:
+        enabled: ${OBSERVABILITY_METRICS_PROMETHEUS_ENABLED:true}
+        path: ${OBSERVABILITY_METRICS_PROMETHEUS_PATH:/actuator/prometheus}
+  
+  # Logging
+  logging:
+    level:
+      root: ${LOGGING_LEVEL_ROOT:INFO}
+      com.ocflservice: ${LOGGING_LEVEL_APP:DEBUG}
+      io.ocfl: ${LOGGING_LEVEL_OCFL:INFO}
+    
+    # JSON logging
+    json:
+      enabled: ${LOGGING_JSON_ENABLED:true}
+  
+  # Correlation IDs
+  correlation:
+    request-id-header: ${OBSERVABILITY_CORRELATION_REQUEST_ID_HEADER:X-Request-ID}
+    tenant-id-header: ${OBSERVABILITY_CORRELATION_TENANT_ID_HEADER:X-Tenant-ID}
+
+# Job Configuration
+job:
+  # Async job execution
+  async:
+    enabled: ${JOB_ASYNC_ENABLED:true}
+    thread-pool:
+      core-size: ${JOB_ASYNC_THREAD_POOL_CORE_SIZE:5}
+      max-size: ${JOB_ASYNC_THREAD_POOL_MAX_SIZE:20}
+      queue-capacity: ${JOB_ASYNC_THREAD_POOL_QUEUE_CAPACITY:100}
+  
+  # Job retention
+  retention:
+    completed-days: ${JOB_RETENTION_COMPLETED_DAYS:30}
+    failed-days: ${JOB_RETENTION_FAILED_DAYS:90}
+
+# Health Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /management
+      path-mapping:
+        health: /healthz
+        readiness: /readyz
+  
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+    readiness:
+      enabled: true
+  
+  health:
+    liveness:
+      enabled: true
+    readiness:
+      enabled: true
+
+# OpenAPI / Swagger Configuration
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}
+    path: /api-docs
+  swagger-ui:
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+
+# Server Configuration
+server:
+  tomcat:
+    remoteip:
+      remote-ip-header: X-Forwarded-For
+      protocol-header: X-Forwarded-Proto
+    threads:
+      max: ${SERVER_TOMCAT_THREADS_MAX:200}
+      min-spare: ${SERVER_TOMCAT_THREADS_MIN_SPARE:10}
+    connection-timeout: ${SERVER_TOMCAT_CONNECTION_TIMEOUT:30000}
+
+# Application Configuration
+app:
+  version: ${APP_VERSION:0.0.1-SNAPSHOT}
+  build:
+    timestamp: ${APP_BUILD_TIMESTAMP:}
+    git-commit: ${APP_BUILD_GIT_COMMIT:}

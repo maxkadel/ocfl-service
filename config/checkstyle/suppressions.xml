@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suppressions PUBLIC "-//Checkstyle//DTD Suppressions 1.0//EN" "http://checkstyle.sourceforge.net/dtds/suppressions_1_0.dtd">
+
+<!--
+  Checkstyle suppressions for OCFL Service
+  Use this file to suppress false positives or accepted deviations from the style guide.
+-->
+
+<suppressions>
+    <!-- Suppress line length for generated code -->
+    <suppress checks="LineLength" files="[\\/]target[\\/].*\\.java$"/>
+    <suppress checks="LineLength" files="[\\/]generated[\\/].*\\.java$"/>
+    
+    <!-- Suppress Javadoc for test classes -->
+    <suppress checks="JavadocType" files="[\\/]src[\\/]test[\\/].*\\.java$"/>
+    <suppress checks="JavadocMethod" files="[\\/]src[\\/]test[\\/].*\\.java$"/>
+    
+    <!-- Suppress magic numbers in tests -->
+    <suppress checks="MagicNumber" files="[\\/]src[\\/]test[\\/].*\\.java$"/>
+    
+    <!-- Suppress parameter count in builders -->
+    <suppress checks="ParameterNumber" files="[\\/]Builder\\.java$"/>
+    
+    <!-- Suppress method count in generated code -->
+    <suppress checks="MethodCount" files="[\\/]target[\\/].*\\.java$"/>
+    
+    <!-- Suppress cyclomatic complexity in tests -->
+    <suppress checks="CyclomaticComplexity" files="[\\/]src[\\/]test[\\/].*\\.java$"/>
+    
+    <!-- Suppress NPath complexity in tests -->
+    <suppress checks="NPathComplexity" files="[\\/]src[\\/]test[\\/].*\\.java$"/>
+    
+    <!-- Suppress class fan-out for configuration classes -->
+    <suppress checks="ClassFanOutComplexity" files="[\\/]Config\\.java$"/>
+    <suppress checks="ClassFanOutComplexity" files="[\\/]Configuration\\.java$"/>
+    
+    <!-- Suppress class data abstraction coupling for DTOs -->
+    <suppress checks="ClassDataAbstractionCoupling" files="[\\/]Dto\\.java$"/>
+    <suppress checks="ClassDataAbstractionCoupling" files="[\\/]DTO\\.java$"/>
+    
+    <!-- Suppress utility class constructor for Spring @Configuration classes -->
+    <suppress checks="HideUtilityClassConstructor" files="[\\/]Config\\.java$"/>
+    <suppress checks="HideUtilityClassConstructor" files="[\\/]Configuration\\.java$"/>
+    
+    <!-- Suppress final class for Spring components -->
+    <suppress checks="FinalClass" files="[\\/]springframework[\\/].*\\.java$"/>
+    
+    <!-- Suppress missing Javadoc for Lombok-generated methods -->
+    <suppress checks="MissingJavadocMethod" files="[\\/]lombok[\\/].*\\.java$"/>
+    
+    <!-- Suppress design for extension for Spring components -->
+    <suppress checks="DesignForExtension" files="[\\/]springframework[\\/].*\\.java$"/>
+    
+    <!-- Suppress visibility modifier for Spring Data repositories -->
+    <suppress checks="VisibilityModifier" files="[\\/]repository[\\/].*\\.java$"/>
+</suppressions>

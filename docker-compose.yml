@@ -1,0 +1,243 @@
+version: '3.8'
+
+# OCFL Service Docker Compose Configuration
+# This file provides a reference deployment for development and testing
+
+services:
+  # OCFL Service Application
+  ocfl-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-0.0.1-SNAPSHOT}
+        BUILD_DATE: ${BUILD_DATE:-$(date -u +'%Y-%m-%dT%H:%M:%SZ')}
+        GIT_COMMIT: ${GIT_COMMIT:-$(git rev-parse HEAD)}
+    container_name: ocfl-service
+    hostname: ocfl-service
+    restart: unless-stopped
+    environment:
+      # Application Configuration
+      - SERVER_PORT=8080
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-default}
+      
+      # Database Configuration
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/ocfl_service
+      - SPRING_DATASOURCE_USERNAME=${DB_USER:-ocfl_user}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-ocfl_password}
+      
+      # OCFL Storage Configuration
+      - OCFL_STORAGE_TYPE=${OCFL_STORAGE_TYPE:-filesystem}
+      - OCFL_FILESYSTEM_ROOT=/var/ocfl/storage
+      
+      # Fixity Configuration
+      - FIXITY_ENABLED=true
+      - FIXITY_SCHEDULE_ENABLED=true
+      - FIXITY_SCHEDULE_CRON=0 0 2 * * ?
+      
+      # Observability
+      - OBSERVABILITY_METRICS_ENABLED=true
+      - OBSERVABILITY_METRICS_PROMETHEUS_ENABLED=true
+      - LOGGING_LEVEL_ROOT=INFO
+      - LOGGING_LEVEL_APP=DEBUG
+      
+      # Application Info
+      - APP_VERSION=${APP_VERSION:-0.0.1-SNAPSHOT}
+      - APP_BUILD_TIMESTAMP=${BUILD_DATE:-$(date -u +'%Y-%m-%dT%H:%M:%SZ')}
+      - APP_BUILD_GIT_COMMIT=${GIT_COMMIT:-$(git rev-parse HEAD)}
+    volumes:
+      # OCFL Storage Root
+      - ocfl-storage:/var/ocfl/storage
+      
+      # Logs
+      - ./logs:/app/logs
+      
+      # Configuration
+      - ./config:/app/config:ro
+    ports:
+      - "8080:8080"
+      - "8081:8081"  # Debug port
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    networks:
+      - ocfl-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/management/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=100m
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:19-alpine
+    container_name: ocfl-postgres
+    hostname: postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=ocfl_service
+      - POSTGRES_USER=${DB_USER:-ocfl_user}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-ocfl_password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - ocfl-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ocfl_user} -d ocfl_service"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: false
+
+  # ClamAV for Virus Scanning
+  clamav:
+    image: clamav/clamav:1.2.0
+    container_name: ocfl-clamav
+    hostname: clamav
+    restart: unless-stopped
+    ports:
+      - "3310:3310"
+    networks:
+      - ocfl-network
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "3310"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+
+  # MinIO for S3-compatible storage (alternative to filesystem)
+  minio:
+    image: quay.io/minio/minio:RELEASE.2024-01-16T20-16-19Z
+    container_name: ocfl-minio
+    hostname: minio
+    restart: unless-stopped
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"  # API
+      - "9001:9001"  # Console
+    networks:
+      - ocfl-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: false
+
+  # Prometheus for Metrics
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    container_name: ocfl-prometheus
+    hostname: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./config/prometheus:/etc/prometheus
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=7d'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--web.enable-admin-api'
+    ports:
+      - "9090:9090"
+    networks:
+      - ocfl-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9090/-/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+
+  # Grafana for Dashboards
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: ocfl-grafana
+    hostname: grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_DISABLE_LOGIN_FORM=false
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./config/grafana:/etc/grafana/provisioning
+    ports:
+      - "3000:3000"
+    networks:
+      - ocfl-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: false
+
+networks:
+  ocfl-network:
+    driver: bridge
+    name: ocfl-network
+
+volumes:
+  ocfl-storage:
+    driver: local
+    name: ocfl-storage
+  
+  postgres-data:
+    driver: local
+    name: postgres-data
+  
+  minio-data:
+    driver: local
+    name: minio-data
+  
+  prometheus-data:
+    driver: local
+    name: prometheus-data
+  
+  grafana-data:
+    driver: local
+    name: grafana-data

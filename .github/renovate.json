@@ -1,0 +1,134 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":automergeTypeAll"
+  ],
+  "enabledManagers": [
+    "maven",
+    "github-actions",
+    "dockerfile"
+  ],
+  "ignorePaths": [
+    "**/target/**",
+    "**/generated/**",
+    "**/node_modules/**"
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["maven"],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-non-major",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "prPriority": 10
+    },
+    {
+      "matchManagers": ["maven"],
+      "groupName": "all major dependencies",
+      "groupSlug": "all-major",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "prPriority": 5
+    },
+    {
+      "matchManagers": ["maven"],
+      "matchPackagePatterns": [
+        "^org.springframework.boot",
+        "^org.springframework",
+        "^software.amazon.awssdk"
+      ],
+      "groupName": "Spring and AWS dependencies",
+      "groupSlug": "spring-aws",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "prPriority": 20
+    },
+    {
+      "matchManagers": ["maven"],
+      "matchPackagePatterns": [
+        "^io.ocfl"
+      ],
+      "groupName": "OCFL engine dependencies",
+      "groupSlug": "ocfl-engine",
+      "automerge": false,
+      "prPriority": 15
+    },
+    {
+      "matchManagers": ["maven"],
+      "matchPackagePatterns": [
+        "^org.postgresql",
+        "^com.zaxxer"
+      ],
+      "groupName": "Database dependencies",
+      "groupSlug": "database",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "prPriority": 15
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "groupSlug": "github-actions",
+      "automerge": true,
+      "automergeType": "pr",
+      "prPriority": 10
+    },
+    {
+      "matchManagers": ["dockerfile"],
+      "groupName": "Docker images",
+      "groupSlug": "docker",
+      "matchPackagePatterns": [
+        "^eclipse-temurin",
+        "^postgres",
+        "^quay.io/minio/minio",
+        "^clamav/clamav"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "prPriority": 10
+    }
+  ],
+  "scheduled": [
+    {
+      "schedule": ["after 6am every day"],
+      "timezone": "America/New_York",
+      "branchTopic": "renovate-schedule",
+      "branchName": "renovate/scheduled"
+    }
+  ],
+  "timezone": "America/New_York",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["after 6am every day"],
+    "automerge": true,
+    "automergeType": "pr"
+  },
+  "rebaseWhen": "behind-base-branch",
+  "rebaseStabilityDays": 1,
+  "prConcurrentLimit": 5,
+  "prPriority": 30,
+  "platform": "github",
+  "platformAutomerge": true,
+  "gitAuthor": "Renovate Bot <renovate@whitesourcesoftware.com>",
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security", "vulnerability"],
+    "assignees": ["max"]
+  },
+  "onboarding": false,
+  "onboardingConfigFileName": "renovate.json",
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "OCFL Service Dependency Dashboard",
+  "dependencyDashboardAutomerge": false,
+  "assignees": ["max"],
+  "reviewers": ["max"],
+  "labels": ["dependencies"],
+  "ignoreUnstable": true,
+  "requireScheduleMatch": true,
+  "allowedVersions": "!/^0.0.0$/"
+}

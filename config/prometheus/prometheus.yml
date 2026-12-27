@@ -1,0 +1,54 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+  # Attach these labels to any time series scraped from this Prometheus instance
+  external_labels:
+    source: prometheus
+    project: ocfl-service
+
+# Rule files for alerting
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+# Scrape configurations
+scrape_configs:
+  # Scrape the Prometheus server itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Scrape the OCFL Service
+  - job_name: 'ocfl-service'
+    metrics_path: '/management/prometheus'
+    static_configs:
+      - targets: ['ocfl-service:8080']
+    scrape_interval: 30s
+    scrape_timeout: 10s
+
+  # Scrape PostgreSQL
+  - job_name: 'postgresql'
+    static_configs:
+      - targets: ['postgres:9187']
+    metrics_path: '/metrics'
+
+  # Scrape MinIO
+  - job_name: 'minio'
+    metrics_path: '/minio/v2/metrics/cluster'
+    static_configs:
+      - targets: ['minio:9000']
+    bearer_token: 'minioadmin'
+
+  # Scrape ClamAV (if metrics endpoint is available)
+  - job_name: 'clamav'
+    static_configs:
+      - targets: ['clamav:3310']
+    scrape_interval: 60s
+    scrape_timeout: 5s
+
+# Alert rules
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']

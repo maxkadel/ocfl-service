@@ -1,0 +1,128 @@
+name: Dependency Scan
+
+# Scheduled dependency scanning for vulnerabilities
+
+on:
+  schedule:
+    # Run every day at 6 AM UTC
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
+
+env:
+  JAVA_VERSION: '25'
+  JAVA_DISTRO: 'temurin'
+
+jobs:
+  dependabot:
+    name: Dependabot
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Run Dependabot
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Check for Dependabot alerts
+        run: |
+          echo "Dependabot metadata: ${{ toJSON(steps.dependabot.outputs) }}"
+          echo "Alerts: ${{ steps.dependabot.outputs.alerts }}"
+
+  renovate:
+    name: Renovate
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RENOVATE_TOKEN || secrets.GITHUB_TOKEN }}
+      
+      - name: Run Renovate
+        uses: renovatebot/github-action@v40.1.0
+        with:
+          token: ${{ secrets.RENOVATE_TOKEN || secrets.GITHUB_TOKEN }}
+          onboarding: false
+          onboardingConfigFileName: renovate.json
+        env:
+          RENOVATE_AUTODISCOVER: true
+          RENOVATE_AUTODISCOVER_FILTER: maxkadel/ocfl-service
+          RENOVATE_REPOSITORIES: maxkadel/ocfl-service
+          RENOVATE_ENABLED_MANAGERS: maven,github-actions,dockerfile
+          RENOVATE_SCHEDULE: "['after 6am every day']"
+          RENOVATE_PR_PRIORITY: 30
+          RENOVATE_REBASE_WHEN: never
+          RENOVATE_LABELS: dependencies
+
+  snyk:
+    name: Snyk
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRO }}
+      
+      - name: Run Snyk to check for vulnerabilities
+        uses: snyk/actions/maven@master
+        with:
+          args: --all-projects --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        continue-on-error: true
+
+  trivy-fs:
+    name: Trivy Filesystem
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Run Trivy filesystem scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'library'
+          severity: 'CRITICAL,HIGH'
+
+  gitHub-advisories:
+    name: GitHub Advisories
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRO }}
+      
+      - name: Check GitHub Security Advisories
+        uses: advanced-security/maven-dependency-submission-action@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
