@@ -335,6 +335,7 @@ jobs:
           context: .
           file: Dockerfile
           push: false
+          load: true
           tags: ocfl-service:test
           build-args: |
             JAVA_VERSION=${{ env.JAVA_VERSION }}
